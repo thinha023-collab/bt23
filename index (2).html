@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài tập 23 - Game kiểm tra tốc độ</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f2f5;
+            margin-top: 20px;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 30px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background: #fff;
+            padding: 10px 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-box span {
+            color: #2ecc71;
+        }
+
+        .time-box span {
+            color: #e74c3c;
+        }
+
+        button {
+            padding: 10px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            background-color: #3498db;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: background 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #2980b9;
+        }
+
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        #arena {
+            width: 600px;
+            height: 400px;
+            background: linear-gradient(135deg, #1e272e, #2f3640);
+            border: 4px solid #3498db;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #target {
+            width: 40px;
+            height: 40px;
+            background-color: #ff4757;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 0 10px rgba(255, 71, 87, 0.8);
+            transition: transform 0.05s;
+        }
+
+        #target:active {
+            transform: scale(0.9);
+        }
+
+        #game-over-msg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 25px 40px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Game Kiểm Tra Tốc Độ Phản Xạ</h2>
+
+    <div class="header-info">
+        <div class="score-box">Điểm số: <span id="score">0</span></div>
+        <div class="time-box">Thời gian: <span id="time">30</span>s</div>
+    </div>
+
+    <button id="start-btn">Bắt đầu trò chơi</button>
+
+    <div id="arena">
+        <div id="target"></div>
+        <div id="game-over-msg">
+            <h3>Hết giờ!</h3>
+            <p style="font-size: 20px;">Tổng điểm của bạn: <strong id="final-score" style="color: #2ecc71;">0</strong></p>
+        </div>
+    </div>
+
+    <script>
+        const arena = document.getElementById('arena');
+        const target = document.getElementById('target');
+        const scoreDisplay = document.getElementById('score');
+        const timeDisplay = document.getElementById('time');
+        const startBtn = document.getElementById('start-btn');
+        const gameOverMsg = document.getElementById('game-over-msg');
+        const finalScoreDisplay = document.getElementById('final-score');
+
+        let score = 0;
+        let timeLeft = 30;
+        let isPlaying = false;
+        let countdownTimer = null;
+        let moveTimer = null;
+
+        function moveTarget() {
+            const arenaWidth = arena.clientWidth;
+            const arenaHeight = arena.clientHeight;
+            const targetSize = target.offsetWidth;
+
+            const maxLeft = Math.max(0, arenaWidth - targetSize);
+            const maxTop = Math.max(0, arenaHeight - targetSize);
+
+            let randomLeft = Math.floor(Math.random() * (maxLeft + 1));
+            let randomTop = Math.floor(Math.random() * (maxTop + 1));
+
+            if (randomLeft === parseInt(target.style.left, 10)
+                && randomTop === parseInt(target.style.top, 10)) {
+                randomLeft = randomLeft < maxLeft ? randomLeft + 1 : randomLeft - 1;
+            }
+
+            target.style.left = randomLeft + 'px';
+            target.style.top = randomTop + 'px';
+        }
+
+        function resetMoveInterval() {
+            clearInterval(moveTimer);
+            moveTimer = setInterval(moveTarget, 1000);
+        }
+
+        target.addEventListener('click', function() {
+            if (!isPlaying) return;
+
+            score++;
+            scoreDisplay.textContent = score;
+            moveTarget();
+            resetMoveInterval();
+        });
+
+        startBtn.addEventListener('click', function() {
+            clearInterval(countdownTimer);
+            clearInterval(moveTimer);
+
+            score = 0;
+            timeLeft = 30;
+            isPlaying = true;
+
+            scoreDisplay.textContent = score;
+            timeDisplay.textContent = timeLeft;
+            gameOverMsg.style.display = 'none';
+            startBtn.disabled = true;
+
+            target.style.display = 'block';
+            moveTarget();
+            resetMoveInterval();
+
+            countdownTimer = setInterval(function() {
+                timeLeft--;
+                timeDisplay.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        });
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(countdownTimer);
+            clearInterval(moveTimer);
+
+            target.style.display = 'none';
+            startBtn.disabled = false;
+            startBtn.textContent = 'Chơi lại';
+
+            finalScoreDisplay.textContent = score;
+            gameOverMsg.style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
